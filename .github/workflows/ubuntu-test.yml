@@ -21,13 +21,14 @@ jobs:
           SOURCE_DIR: /src
         run: |
           sudo docker run --rm \
+            --entrypoint /bin/bash \
             -e REPO_URL \
             -e REPO_REF \
             -e SOURCE_DIR \
             -v "${{ github.workspace }}:/src:ro" \
             -v "/tmp/${{ github.sha }}:/tmp/output" \
             -v "${{ github.workspace }}/pkg/deb/container/entrypoint.sh:/usr/local/bin/entrypoint_deb.sh:ro" \
-            docker.io/okynos/fim-builder:xenial
+            docker.io/okynos/fim-builder:xenial /usr/local/bin/entrypoint_deb.sh
 
       - name: Archive output package
         uses: actions/upload-artifact@v4
