@@ -9,10 +9,14 @@ ref=${REPO_REF:-${1:-main}}
 repo_url=${REPO_URL:-https://github.com/Achiefs/AutomatedFim.git}
 source_dir=${SOURCE_DIR:-}
 
+repo_dir=/tmp/repo
+
 if [ -n "${source_dir}" ]; then
-    repo_dir="${source_dir}"
+    # The builder writes the generated package next to its sources, so work on
+    # a copy of the mounted checkout instead of the read-only mount.
+    mkdir -p "${repo_dir}"
+    cp -a "${source_dir}/." "${repo_dir}/"
 else
-    repo_dir=/tmp/repo
     git clone "${repo_url}" "${repo_dir}"
     git -C "${repo_dir}" checkout "${ref}"
 fi
