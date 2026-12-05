@@ -12,6 +12,7 @@ echo "Building ${REPO_URL} at ${REPO_REF} from ${SOURCE_DIR}"
 
 mkdir -p "${repo_dir}"
 cp -a "${SOURCE_DIR}/." "${repo_dir}/"
+chown -R "$(id -u):$(id -g)" "${repo_dir}"
 test "$(git -C "${repo_dir}" rev-parse HEAD)" = "${REPO_REF}"
 
 cd "${repo_dir}/pkg/rpm"
