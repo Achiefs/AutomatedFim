@@ -2,19 +2,17 @@
 
 set -xe
 
-ref=${REPO_REF:-${1:-main}}
-repo_url=${REPO_URL:-https://github.com/Achiefs/AutomatedFim.git}
-source_dir=${SOURCE_DIR:-}
+: "${REPO_URL:?REPO_URL is required}"
+: "${REPO_REF:?REPO_REF is required}"
+: "${SOURCE_DIR:?SOURCE_DIR is required}"
 
 repo_dir=/tmp/repo
 
-if [ -n "${source_dir}" ]; then
-    mkdir -p "${repo_dir}"
-    cp -a "${source_dir}/." "${repo_dir}/"
-else
-    git clone "${repo_url}" "${repo_dir}"
-    git -C "${repo_dir}" checkout "${ref}"
-fi
+echo "Building ${REPO_URL} at ${REPO_REF} from ${SOURCE_DIR}"
+
+mkdir -p "${repo_dir}"
+cp -a "${SOURCE_DIR}/." "${repo_dir}/"
+test "$(git -C "${repo_dir}" rev-parse HEAD)" = "${REPO_REF}"
 
 cd "${repo_dir}/pkg/rpm"
 ./builder.sh
