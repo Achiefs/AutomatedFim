@@ -2,12 +2,20 @@
 
 set -xe
 
-ref=$1
+: "${REPO_URL:?REPO_URL is required}"
+: "${REPO_REF:?REPO_REF is required}"
+: "${SOURCE_DIR:?SOURCE_DIR is required}"
 
-mkdir -p /tmp/repo
-cd /tmp/repo
-git clone https://github.com/Achiefs/fim.git -b ${ref} --depth=1
-cd fim/pkg/rpm
+repo_dir=/tmp/repo
+
+echo "Building ${REPO_URL} at ${REPO_REF} from ${SOURCE_DIR}"
+
+mkdir -p "${repo_dir}"
+cp -a "${SOURCE_DIR}/." "${repo_dir}/"
+chown -R "$(id -u):$(id -g)" "${repo_dir}"
+test "$(git -C "${repo_dir}" rev-parse HEAD)" = "${REPO_REF}"
+
+cd "${repo_dir}/pkg/rpm"
 ./builder.sh
 cp fim-*.rpm /tmp/output/
 chown 1000:1000 /tmp/output/fim-*.rpm

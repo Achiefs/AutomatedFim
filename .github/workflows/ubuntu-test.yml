@@ -11,8 +11,20 @@ jobs:
       - name: Create required directories
         run: mkdir -p /tmp/${{ github.sha }}
 
+      - name: Verify checkout matches the tested commit
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+
       - name: Ubuntu 16.04 - Package build
-        run: sudo docker run -v /tmp/${{ github.sha }}:/tmp/output --rm docker.io/okynos/fim-builder:xenial ${{ github.ref_name }}
+        run: |
+          sudo docker run --rm \
+            --entrypoint /bin/bash \
+            -e REPO_URL="${{ github.server_url }}/${{ github.repository }}.git" \
+            -e REPO_REF="${{ github.sha }}" \
+            -e SOURCE_DIR=/src \
+            -v "${{ github.workspace }}:/src:ro" \
+            -v "/tmp/${{ github.sha }}:/tmp/output" \
+            -v "${{ github.workspace }}/pkg/deb/container/entrypoint.sh:/usr/local/bin/entrypoint_deb.sh:ro" \
+            docker.io/okynos/fim-builder:xenial /usr/local/bin/entrypoint_deb.sh
 
       - name: Archive output package
         uses: actions/upload-artifact@v4
